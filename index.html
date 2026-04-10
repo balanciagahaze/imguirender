@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>ImGui Project Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-hex">⬡</span>
+      <span class="logo-name">ImGui<span class="logo-accent">Viewer</span></span>
+    </div>
+
+    <div class="nav-project" id="navProject" style="display:none">
+      <span class="nav-folder">📁</span>
+      <span id="navProjName" class="nav-proj-name"></span>
+      <span id="navProjStats" class="nav-proj-stats"></span>
+    </div>
+
+    <div class="nav-right">
+      <div class="theme-group">
+        <button class="theme-btn active" data-theme="dark"    title="Dark">◐</button>
+        <button class="theme-btn"        data-theme="light"   title="Light">○</button>
+        <button class="theme-btn"        data-theme="classic" title="Classic">◉</button>
+      </div>
+      <a href="https://github.com/ocornut/imgui" target="_blank" class="nav-gh">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        Dear ImGui
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ LANDING ═══ -->
+<div id="landing" class="landing">
+  <canvas id="bgCanvas" class="landing-bg-canvas"></canvas>
+  <div class="landing-grid-overlay"></div>
+
+  <div class="landing-content">
+    <div class="landing-badge"><span class="badge-dot"></span>Browser-native · Parser + Live Canvas Renderer</div>
+    <h1 class="landing-title">Your ImGui project,<br/><span class="title-grad">rendered live.</span></h1>
+    <p class="landing-sub">Pick your C++ project folder. Every <code>ImGui::</code> call is parsed and rendered
+    faithfully on an HTML Canvas — SameLine, Columns, Selectable, MenuBar, TabBar and more.</p>
+
+    <div class="dropzone" id="dropzone">
+      <div class="dz-body">
+        <div class="dz-icon">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="dz-title">Drop your ImGui project folder here</div>
+          <div class="dz-sub">or click the button to browse</div>
+        </div>
+        <button class="btn-pick" id="pickBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Select Folder
+        </button>
+        <label class="btn-fallback" id="fallbackLabel" style="display:none">
+          <input type="file" id="fallbackInput" webkitdirectory multiple/>
+          Select Files (Firefox)
+        </label>
+        <button class="btn-demo" id="demoBtn">↗ Load demo project</button>
+      </div>
+    </div>
+
+    <div class="sup-grid">
+      <span>Begin/End</span><span>MenuBar/Menu/MenuItem</span><span>CollapsingHeader</span>
+      <span>TreeNode</span><span>Button/SmallButton</span><span>Selectable (sidebar)</span>
+      <span>SliderFloat/Int</span><span>DragFloat/Int</span><span>Checkbox/Radio</span>
+      <span>InputText/Float/Int</span><span>Combo/BeginCombo</span><span>ColorEdit3/4</span>
+      <span>Columns/NextColumn</span><span>SameLine</span><span>BeginChild/EndChild</span>
+      <span>BeginTabBar/TabItem</span><span>BeginTable</span><span>PlotLines/Histogram</span>
+      <span>ProgressBar</span><span>Image/ImageButton</span><span>SeparatorText</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORKSPACE ═══ -->
+<div id="workspace" class="workspace" style="display:none">
+
+  <!-- LEFT: file tree -->
+  <aside class="pane-left">
+    <div class="pane-hdr">
+      <span class="pane-hdr-title">Project Files</span>
+      <button class="icon-btn" id="reloadBtn" title="Load another project">⟳</button>
+    </div>
+    <div class="search-box-wrap">
+      <input id="fileSearch" class="file-search-input" type="text" placeholder="Filter files…"/>
+    </div>
+    <div class="file-list" id="fileList"></div>
+    <div class="pane-stats" id="paneStats"></div>
+  </aside>
+
+  <!-- CENTER: canvas -->
+  <main class="pane-center">
+    <!-- Toolbar -->
+    <div class="toolbar" id="toolbar">
+      <div class="tb-left">
+        <span class="tb-filename" id="tbFilename">—</span>
+        <span class="parse-pill" id="parsePill"></span>
+      </div>
+
+      <div class="tb-mid">
+        <!-- Search in source -->
+        <div class="tb-search-wrap" id="tbSearchWrap">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="srcSearch" class="tb-search-input" type="text" placeholder="Search source… (Ctrl+F)"/>
+          <span id="srcSearchCount" class="search-count"></span>
+          <button class="icon-btn" id="srcSearchPrev" title="Previous">↑</button>
+          <button class="icon-btn" id="srcSearchNext" title="Next">↓</button>
+          <button class="icon-btn" id="srcSearchClose" title="Close">✕</button>
+        </div>
+
+        <!-- ImGui call search -->
+        <div class="tb-search-wrap" id="tbCallSearchWrap">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <input id="callSearch" class="tb-search-input" type="text" placeholder="Search ImGui calls…"/>
+          <span id="callSearchCount" class="search-count"></span>
+          <button class="icon-btn" id="callSearchClose" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="tb-right">
+        <span class="tb-fps" id="tbFPS">— FPS</span>
+
+        <!-- Scale -->
+        <label class="tb-label">Font</label>
+        <input type="range" id="scaleSlider" min="10" max="22" value="13" class="mini-slider" title="Font size"/>
+        <span id="scaleVal" class="tb-val">13</span>
+
+        <!-- Zoom -->
+        <label class="tb-label">Zoom</label>
+        <button class="icon-btn" id="zoomOut" title="Zoom out">−</button>
+        <span id="zoomVal" class="tb-val">100%</span>
+        <button class="icon-btn" id="zoomIn"  title="Zoom in">+</button>
+        <button class="icon-btn" id="zoomReset" title="Reset zoom">⊙</button>
+
+        <div class="tb-sep"></div>
+
+        <button class="icon-btn" id="btnSearch"     title="Search source (Ctrl+F)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="icon-btn" id="btnCallSearch" title="Search ImGui calls">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="icon-btn" id="btnScreenshot"  title="Save screenshot">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="icon-btn" id="btnFullscreen"  title="Fullscreen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas area -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="canvas-inner" id="canvasInner">
+        <canvas id="imguiCanvas"></canvas>
+      </div>
+      <div class="canvas-empty" id="canvasEmpty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <p>Select a file from the left panel to render its ImGui windows</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT: inspector + source + tree -->
+  <aside class="pane-right">
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-panel="inspector">Inspector</button>
+      <button class="tab-btn"        data-panel="source">Source</button>
+      <button class="tab-btn"        data-panel="uitree">UI Tree</button>
+      <button class="tab-btn"        data-panel="calls">Calls</button>
+    </div>
+
+    <div class="tab-panel active" id="panelInspector">
+      <div class="insp-empty" id="inspEmpty">
+        <p>Click a node in the UI Tree<br/>to inspect its properties</p>
+      </div>
+      <div class="insp-body" id="inspBody" style="display:none"></div>
+    </div>
+
+    <div class="tab-panel" id="panelSource">
+      <div class="src-info" id="srcInfo"></div>
+      <div class="src-wrap" id="srcWrap">
+        <pre class="src-pre" id="srcPre"><code id="srcCode"></code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panelUitree">
+      <div class="uitree-body" id="uitreeBody"></div>
+    </div>
+
+    <div class="tab-panel" id="panelCalls">
+      <div class="calls-filter">
+        <input id="callsFilter" class="calls-filter-input" type="text" placeholder="Filter calls…"/>
+      </div>
+      <div class="calls-list" id="callsList"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="parser.js"></script>
+<script src="renderer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
